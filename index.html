@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in to biashelp · BIAS Bhimtal</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ==================== GATE: GITHUB-STYLE SIGN IN ==================== -->
+  <section id="gate-screen" class="gate-container">
+    <div class="auth-wrapper">
+      <div class="auth-header">
+        <svg class="brand-mark" height="40" viewBox="0 0 24 24" width="40" fill="currentColor" aria-hidden="true">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+        </svg>
+        <h1>Sign in to biashelp</h1>
+      </div>
+
+      <div id="auth-alert" class="flash-error hidden">
+        <span id="auth-status"></span>
+      </div>
+
+      <div class="auth-box">
+        <div class="auth-section">
+          <label class="field-label">Current students</label>
+          <button id="btn-bias-login" class="btn btn-primary">
+            Sign in with BIAS Google ID
+          </button>
+          <p class="helper-text">Requires an official @birlainstitute.co.in account.</p>
+        </div>
+
+        <div class="auth-divider"><span>or</span></div>
+
+        <div class="auth-section">
+          <label class="field-label">Alumni &amp; former students</label>
+          <button id="btn-alumni-login" class="btn btn-secondary">
+            Sign in as Permanent Member
+          </button>
+        </div>
+      </div>
+
+      <div class="callout-box">
+        <span>Just browsing?</span>
+        <button id="btn-guest-tour" class="link-btn">Take a quick tour</button>
+      </div>
+
+      <footer class="auth-footer">
+        <span>BIAS Bhimtal</span>
+        <span>·</span>
+        <span>Student-maintained</span>
+        <span>·</span>
+        <span>biashelp.pages.dev</span>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN APP: MAP ==================== -->
+  <main id="app-screen" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <svg height="20" viewBox="0 0 24 24" width="20" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+          </svg>
+          <span class="repo-crumb">bias / <strong>biashelp</strong></span>
+          <span id="access-badge" class="gh-label">Public Tour</span>
+        </div>
+
+        <nav class="filter-bar">
+          <button class="chip active" data-filter="all">All</button>
+          <button class="chip" data-filter="trail">Trails</button>
+          <button class="chip" data-filter="food">Food</button>
+          <button class="chip" data-filter="viewpoint">Viewpoints</button>
+          <button class="chip" data-filter="shortcut">Shortcuts</button>
+        </nav>
+      </div>
+
+      <div class="user-controls">
+        <button id="btn-admin-queue" class="btn-sm btn-secondary-sm hidden">Review queue</button>
+        <button id="btn-login-upgrade" class="btn-sm btn-primary-sm hidden">Sign in</button>
+        <button id="btn-logout" class="btn-sm btn-secondary-sm">Sign out</button>
+      </div>
+    </header>
+
+    <div id="guest-banner" class="guest-banner hidden">
+      You are viewing the public tour. Sign in with your BIAS Google ID to see student trails and submit new spots.
+    </div>
+
+    <div id="map"></div>
+
+    <button id="fab-submit" class="fab hidden" title="New spot or trail">+</button>
+  </main>
+
+  <!-- ==================== SUBMIT MODAL ==================== -->
+  <div id="submit-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>New spot or trail</h3>
+        <button id="close-modal" class="icon-btn" aria-label="Close">&times;</button>
+      </div>
+
+      <form id="submission-form">
+        <div class="field">
+          <label for="sub-type">Entry type</label>
+          <select id="sub-type" required>
+            <option value="pin">Single Pin / Location</option>
+            <option value="trail">Trail / Walking Path</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="sub-category">Category</label>
+          <select id="sub-category" required>
+            <option value="trail">Trails &amp; Treks</option>
+            <option value="food">Food &amp; Cafes</option>
+            <option value="viewpoint">Viewpoints</option>
+            <option value="shortcut">Campus Shortcuts</option>
+            <option value="essential">Essentials (ATM / Print / Medical)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="sub-title">Title</label>
+          <input type="text" id="sub-title" placeholder="e.g. Eagle House Ridge" required />
+        </div>
+
+        <div class="field">
+          <label for="sub-desc">Description</label>
+          <textarea id="sub-desc" rows="3" placeholder="Directions, timings, or helpful notes..." required></textarea>
+        </div>
+
+        <div class="field">
+          <label for="sub-photo-file">Photo <span class="muted">(optional)</span></label>
+          <input type="file" id="sub-photo-file" accept="image/*" />
+        </div>
+
+        <div class="coord-box">
+          <p id="picker-instruction">Plot coordinates directly on the map.</p>
+          <div class="coord-actions">
+            <button type="button" id="btn-pick-map" class="btn-sm btn-secondary-sm">Pick on map</button>
+            <button type="button" id="btn-clear-points" class="btn-sm btn-secondary-sm">Clear</button>
+          </div>
+          <small id="points-count">0 points selected</small>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="sub-public-tour" />
+          <span>Visible in public tour (after admin approval)</span>
+        </label>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Submit pull request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN REVIEW QUEUE MODAL ==================== -->
+  <div id="admin-modal" class="modal hidden">
+    <div class="modal-content" style="max-width: 520px;">
+      <div class="modal-header">
+        <h3>Pending submissions</h3>
+        <button id="close-admin-modal" class="icon-btn" aria-label="Close">&times;</button>
+      </div>
+      <div id="admin-queue-list" style="padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
+        <p class="muted">Loading queue...</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module" src="auth.js"></script>
+</body>
+</html>

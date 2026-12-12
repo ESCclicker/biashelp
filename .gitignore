@@ -1,0 +1,6 @@
+.env
+.env.*
+*serviceAccountKey*.json
+*firebase-adminsdk*.json
+.DS_Store
+Thumbs.db
